@@ -18,9 +18,10 @@ set_head: "Советник: отвечает на вопросы и ведёт 
 includes: [nmt-diagnose, nmt-market-research, nmt-craft-value-proposition, nmt-product-requirements, nmt-craft-go-to-market, nmt-analyze-interviews, nmt-update]
 install:
   command: |
-    git clone https://github.com/zamesin/Next-Move-Theory-Canon-and-Skills /tmp/nmt
-    git -C /tmp/nmt checkout f8e87d10255b
-    bash /tmp/nmt/install.sh --target .
+    skill_tmp=$(mktemp -d) &&
+    git clone https://github.com/zamesin/Next-Move-Theory-Canon-and-Skills "$skill_tmp"/nmt &&
+    git -C "$skill_tmp"/nmt checkout f8e87d10255b &&
+    bash "$skill_tmp"/nmt/install.sh --target .
   note: "Запускать из корня проекта: канон ляжет в Next-Move-Theory-Canon/, скиллы — в .claude/skills и .agents/skills, установщик допишет короткий блок в CLAUDE.md и AGENTS.md."
 scan:
   date: "2026-11-14"

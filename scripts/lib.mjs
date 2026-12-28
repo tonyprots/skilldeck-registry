@@ -392,7 +392,12 @@ export function buildIndex(entries, { site, tasks } = {}) {
       name: e.name,
       title: e.title,
       summary: e.summary,
-      ...(site && { url: abs(`/skills/${e.name}`), md: abs(`/skills/${e.name}.md`) }),
+      ...(site && {
+        url: abs(`/skills/${e.name}`),
+        md: abs(`/skills/${e.name}.md`),
+        json: abs(`/skills/${e.name}.json`),
+        install_url: abs(`/skills/${e.name}#install`),
+      }),
       origin: e.origin,
       author: { name: e.author.name, ...(e.author.url && { url: e.author.url }) },
       source: e.source,
@@ -428,7 +433,7 @@ export function buildIndex(entries, { site, tasks } = {}) {
       scanned_at: e.scan?.date ?? null,
       ...(e.latest && { verdict: e.latest.verdict, verified_at: e.latest.date, verified_commit: e.latest.skill_commit }),
       ...(e.install?.note && { install_note: e.install.note }),
-      install: installCommands(e).map(({ id, code }) => ({ id, code })),
+      install: installCommands(e).map(({ id, code }) => ({ id, code, pinned: id === 'manual' })),
     })),
   };
 }

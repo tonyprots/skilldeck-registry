@@ -5,6 +5,21 @@ import { buildIndex, installCommands, loadRegistry } from './lib.mjs';
 
 const { entries } = loadRegistry({ withRuns: false });
 
+test('индекс указывает на обе карточки и единственную команду проверенной версии', () => {
+  const published = loadRegistry({ production: true, withRuns: false });
+  assert.deepEqual(published.errors, []);
+  const { skills } = buildIndex(published.entries, { site: 'https://skilldeck.ru/' });
+  for (const skill of skills) {
+    assert.equal(skill.json, skill.url + '.json');
+    assert.equal(skill.md, skill.url + '.md');
+    assert.equal(skill.install_url, skill.url + '#install');
+    const pinned = skill.install.filter((command) => command.pinned);
+    assert.deepEqual(pinned.map((command) => command.id), ['manual'], skill.name);
+    assert.ok(pinned[0].code.includes(skill.source.commit), skill.name);
+    assert.ok(pinned[0].code.startsWith('skill_tmp=$(mktemp -d) &&'), skill.name);
+  }
+});
+
 test('ограниченный набор устанавливается только из отобранных файлов', () => {
   const set = entries.find((entry) => entry.name === 'redkollegiya');
   const commands = installCommands(set);
