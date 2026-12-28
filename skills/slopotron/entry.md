@@ -9,23 +9,19 @@ author:
 source:
   repo: beaverbeard/slopotron
   path: .claude/skills/slopotron
-  commit: "122d38545c7e"
+  commit: "1c41a05d526d"
 license: MIT
 agents: [claude-code]
 roles: [writer, marketer]
 tasks: [russian-text]
 scan:
-  date: "2026-10-19"
-  files: 1
-  scripts: 0
+  date: "2026-12-28"
+  files: 28
+  scripts: 2
   runs_commands: false
   network: []
   outside_folder: false
   hidden_unicode: []
-  spec_issues:
-    - "фронтматтер SKILL.md — невалидный YAML"
 ---
 
-Два режима: правка и список флагов. Один файл SKILL.md, без скриптов.
-
-Черновик редакции по SKILL.md. «Зачем он мне» — после отбора.
+В комплект входят два скрипта на Python для поиска признаков машинного текста и сравнения версий.

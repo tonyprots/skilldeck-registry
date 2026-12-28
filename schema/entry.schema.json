@@ -37,6 +37,12 @@
         "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
         "commit": { "description": "Проверенный коммит: его ставит установка с сайта", "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
         "path": { "description": "Папка скилла внутри репозитория, если не корень", "type": "string" },
+        "include": {
+          "description": "Только эти файлы и папки из каталога скилла входят в проверенную установку",
+          "type": "array", "uniqueItems": true,
+          "contains": { "const": "SKILL.md" },
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*$" }
+        },
         "skill": { "description": "Имя для npx skills add --skill, если отличается от name", "type": "string" }
       }
     },

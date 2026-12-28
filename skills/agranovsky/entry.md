@@ -9,23 +9,20 @@ author:
 source:
   repo: beaverbeard/agranovsky
   path: .claude/skills/agranovsky
-  commit: "7c81cb21e1de"
+  commit: "f92d79f8305c"
 license: MIT
 agents: [claude-code]
 roles: [writer, researcher, marketer]
 tasks: [russian-text]
 scan:
-  date: "2026-10-19"
-  files: 1
+  date: "2026-12-28"
+  files: 4
   scripts: 0
   runs_commands: false
   network: []
   outside_folder: false
   hidden_unicode: []
-  spec_issues:
-    - "фронтматтер SKILL.md — невалидный YAML"
+  note: "Для поиска источников агент может отправлять запросы в интернет. Конфиденциальный текст сверяйте только с приложенными материалами."
 ---
 
-Один вопрос к каждому факту — где пруф. Один файл SKILL.md; источники агент ищет своими средствами.
-
-Черновик редакции по SKILL.md. «Зачем он мне» — после отбора.
+В режиме «Источники приложены» сверяет утверждения только с теми материалами, которые вы ему дали.

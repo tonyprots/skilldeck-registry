@@ -9,24 +9,20 @@ author:
 source:
   repo: beaverbeard/milchin
   path: .claude/skills/milchin
-  commit: "09e376847393"
+  commit: "89bb7b8f4aed"
 license: MIT
 agents: [claude-code]
 roles: [writer]
 tasks: [russian-text]
 scan:
-  date: "2026-10-19"
-  files: 2
+  date: "2026-12-28"
+  files: 5
   scripts: 1
   runs_commands: false
   network: []
   outside_folder: false
   hidden_unicode: [milchin.py]
-  spec_issues:
-    - "фронтматтер SKILL.md — невалидный YAML"
-  note: "Невидимые символы — только в строковых константах: то, что типограф вычищает, неразрывный пробел, который он ставит, два служебных маркера и самотест. Проверили глазами на закреплённом коммите."
+  note: "Невидимые символы встречаются в списке знаков для очистки текста и в тестовом примере."
 ---
 
-Работу делает milchin.py без зависимостей; модель только запускает его.
-
-Черновик редакции по SKILL.md. «Зачем он мне» — после отбора.
+Скрипт на Python правит типографику. Отдельным списком можно передать цитаты, которые нужно сохранить дословно.

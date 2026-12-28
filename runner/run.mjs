@@ -37,6 +37,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import crypto from 'node:crypto';
 import matter from 'gray-matter';
 import YAML from 'yaml';
@@ -380,26 +381,43 @@ function parseJsonObject(text) {
   try { return JSON.parse(t.slice(i, j + 1)); } catch { return null; }
 }
 
-function criticJob(ctx, input, pass, order, outputs, criteria, o, state) {
+const criticCriteria = (evals, input) => evals.checks.filter((c) =>
+  c.kind === 'critic' && (!c.inputs || c.inputs.includes(input.id)));
+
+const criticVotes = new Set(['A', 'B', 'tie']);
+function validVerdict(v, criteria) {
+  return criticVotes.has(v?.overall)
+    && typeof v.criteria === 'object' && !Array.isArray(v.criteria)
+    && criteria.every(({ id }) => criticVotes.has(v.criteria?.[id]))
+    && [v.a, v.b, v.why].every((s) => typeof s === 'string' && s.trim() && s.trim().toLowerCase() !== 'n/a');
+}
+
+export function criticJob(ctx, input, pass, order, outputs, criteria, o, state, run = sandboxed) {
   return async () => {
-    const file = path.join(ctx.rawDir, `critic-${input.id}-${pass}.json`);
+    const base = path.join(ctx.rawDir, `critic-${input.id}-${pass}`);
     const tmp = path.join(ctx.sandbox, `critic-${input.id}-${pass}`);
     fs.mkdirSync(tmp, { recursive: true });
     const prompt = criticPrompt(ctx, input, outputs[order.A], outputs[order.B], criteria);
-    fs.writeFileSync(path.join(ctx.rawDir, `critic-${input.id}-${pass}.prompt.txt`), prompt);
+    // При повторе и --resume сохраняем все попытки вместе с их запросами.
+    let stem = base, n = 1;
     for (let attempt = 1; attempt <= 2; attempt++) {
-      const res = await sandboxed(state.claude, [
+      while (fs.existsSync(`${stem}.json`) || fs.existsSync(`${stem}.prompt.txt`)) stem = `${base}.attempt-${++n}`;
+      const file = `${stem}.json`;
+      fs.writeFileSync(`${stem}.prompt.txt`, prompt);
+      const res = await run(state.claude, [
         '-p', '--model', o.criticModel, '--output-format', 'json', '--system-prompt', CRITIC_SYSTEM,
         '--tools', '', '--disable-slash-commands', '--strict-mcp-config', '--setting-sources', '', '--no-session-persistence',
       ], {
         box: tmp, env: armEnv(makeBox(tmp), state.creds), cwd: tmp, input: prompt, stdoutFile: file,
         timeoutMin: o.timeoutMin, readable: state.readable,
       });
-      let r = null;
-      try { r = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* пусто */ }
+      let r, v;
+      try {
+        r = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (typeof r?.result === 'string') v = JSON.parse(r.result);
+      } catch { /* Сырой ответ остался в file. */ }
       if (LIMIT_RE.test(res.stderr) || (r?.is_error && LIMIT_RE.test(String(r.result)))) { state.stopped = 'лимит подписки на критике'; return null; }
-      const v = parseJsonObject(r?.result);
-      if (v && ['A', 'B', 'tie'].includes(v.overall)) {
+      if (res.code === 0 && !r?.is_error && (!r?.subtype || r.subtype === 'success') && validVerdict(v, criteria)) {
         return { input: input.id, pass, order, verdict: v, model: Object.keys(r.modelUsage ?? {})[0] ?? o.criticModel, tokens: tokensOf(r), cacheRead: r.usage?.cache_read_input_tokens ?? 0, seconds: Math.round((r.duration_ms ?? 0) / 1000) };
       }
     }
@@ -408,14 +426,28 @@ function criticJob(ctx, input, pass, order, outputs, criteria, o, state) {
   };
 }
 
-/** Два прохода с переставленным порядком: совпали — их выбор, разошлись — ничья. */
-function agree(passes, pick) {
-  const sides = passes.filter((p) => p?.verdict).map((p) => {
-    const w = pick(p.verdict);
-    return w === 'A' || w === 'B' ? p.order[w] : w === 'tie' ? 'tie' : null;
-  });
-  if (!sides.length || sides.includes(null)) return 'n/a';
-  return sides.every((x) => x === sides[0]) ? sides[0] : 'tie';
+/** Сначала проверяем обе оценки каждого входа, чтобы не записать неполный прогон. */
+function criticResult(ctx, input, critics) {
+  const criteria = criticCriteria(ctx.evals, input);
+  if (!criteria.length) return { critic: 'n/a', criteria: {}, say: {}, why: [] };
+  const passes = critics.filter((c) => c?.input === input.id);
+  const first = passes.find((p) => p.pass === 1), second = passes.find((p) => p.pass === 2);
+  const a = first?.order, b = second?.order;
+  const swapped = a && b && a.A === b.B && a.B === b.A
+    && ((a.A === 'skill' && a.B === 'baseline') || (a.A === 'baseline' && a.B === 'skill'));
+  if (passes.length !== 2 || !swapped || !passes.every((p) => validVerdict(p.verdict, criteria))) {
+    throw new Error(`Нет двух полных оценок критика для ${input.id}. Сырые ответы в ${rel(ctx.rawDir)}`);
+  }
+  const agree = (pick) => {
+    const [left, right] = passes.map(({ order, verdict }) => order[pick(verdict)] ?? 'tie');
+    return left === right ? left : 'tie';
+  };
+  return {
+    critic: agree((v) => v.overall),
+    criteria: Object.fromEntries(criteria.map(({ id }) => [id, agree((v) => v.criteria[id])])),
+    say: { [a.A]: first.verdict.a, [a.B]: first.verdict.b },
+    why: [first.verdict.why, second.verdict.why],
+  };
 }
 
 // ---------------------------------------------------------------- проверки скриптом
@@ -466,12 +498,13 @@ function proposeVerdict(ctx, rows) {
 }
 
 // ---------------------------------------------------------------- запись
-function writeRun(ctx, o, state, arms, critics, t0) {
+export function writeRun(ctx, o, state, arms, critics, t0) {
+  const judgments = ctx.evals.inputs.map((input) => criticResult(ctx, input, critics));
   const byKey = new Map(arms.filter(Boolean).map((a) => [`${a.arm}-${a.input}`, a]));
   fs.mkdirSync(path.join(ctx.runDir, 'with-skill'), { recursive: true });
   fs.mkdirSync(path.join(ctx.runDir, 'baseline'), { recursive: true });
   const rows = [];
-  for (const input of ctx.evals.inputs) {
+  for (const [i, input] of ctx.evals.inputs.entries()) {
     const sk = byKey.get(`skill-${input.id}`);
     const bl = byKey.get(`base-${input.id}`);
     const outs = {};
@@ -480,21 +513,12 @@ function writeRun(ctx, o, state, arms, critics, t0) {
       fs.writeFileSync(f, fs.readFileSync(path.join(ctx.rawDir, `${arm}-${input.id}.out.md`), 'utf8'));
       outs[arm] = f;
     }
-    const passes = critics.filter((c) => c?.input === input.id);
-    const critic = passes.length ? agree(passes, (v) => v.overall) : 'n/a';
-    const first = passes.find((p) => p?.verdict);
-    const say = (arm) => (first ? first.verdict[first.order.A === arm ? 'a' : 'b'] : null);
     const invoked = sk.stream.tools.some((t) => t.name === 'Skill' && String(t.input?.skill ?? '').includes(ctx.name));
     const loaded = (sk.stream.init?.skills ?? []).includes(ctx.name);
     rows.push({
-      input: input.id, kind: input.kind, critic,
+      input: input.id, kind: input.kind, ...judgments[i],
       checks: { skill: runChecks(ctx, input, outs.skill), baseline: runChecks(ctx, input, outs.base) },
-      criteria: Object.fromEntries(ctx.evals.checks
-        .filter((c) => c.kind === 'critic' && (!c.inputs || c.inputs.includes(input.id)))
-        .map((c) => [c.id, agree(passes, (v) => v.criteria?.[c.id])])),
-      say: { skill: say('skill'), baseline: say('baseline') },
       invoked, loaded, outputFile: { skill: sk.outputFile, baseline: bl.outputFile },
-      why: passes.filter((p) => p?.verdict).map((p) => p.verdict.why),
     });
   }
 
@@ -595,7 +619,7 @@ function notes(ctx, o, run, rows, arms, critics) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   const ctxs = o.skills.map((s) => prepare(s, o));
-  const calls = ctxs.reduce((n, c) => n + c.evals.inputs.length * 2 + c.evals.inputs.filter((i) => c.evals.checks.some((k) => k.kind === 'critic' && (!k.inputs || k.inputs.includes(i.id)))).length * 2, 0);
+  const calls = ctxs.reduce((n, c) => n + c.evals.inputs.length * 2 + c.evals.inputs.filter((i) => criticCriteria(c.evals, i).length).length * 2, 0);
   log(`План: ${ctxs.map((c) => `${c.name} (входов: ${c.evals.inputs.length})`).join(', ')}; вызовов claude -p: ${calls}; плечи — ${o.model}, критик — ${o.criticModel}, параллельно ${o.parallel}.`);
   for (const c of ctxs) log(`  ${c.name} → ${rel(c.runDir)}${o.demo ? ' (демо)' : ''}; сырые логи → ${rel(c.rawDir)}`);
   if (o.dryRun) return;
@@ -629,7 +653,7 @@ async function main() {
       }]));
       const jobs = [];
       for (const input of ctx.evals.inputs) {
-        const criteria = ctx.evals.checks.filter((c) => c.kind === 'critic' && (!c.inputs || c.inputs.includes(input.id)));
+        const criteria = criticCriteria(ctx.evals, input);
         if (!criteria.length) continue;
         const first = crypto.randomInt(2) ? { A: 'skill', B: 'baseline' } : { A: 'baseline', B: 'skill' };
         const second = { A: first.B, B: first.A };
@@ -654,4 +678,4 @@ async function main() {
   process.exit(failed ? 1 : 0);
 }
 
-main();
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();

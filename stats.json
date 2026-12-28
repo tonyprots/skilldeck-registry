@@ -1,98 +1,101 @@
 {
   "Agents365-ai/drawio-skill": {
-    "stars": 10887,
-    "date": "2026-11-21"
+    "stars": 11522,
+    "date": "2026-12-29"
   },
   "Agents365-ai/drawio-skill@6550495129d9": {
     "commit_date": "2026-11-10"
   },
   "Ashutos1997/claude-design-auditor-skill": {
-    "stars": 96,
-    "date": "2026-11-21"
+    "stars": 113,
+    "date": "2026-12-29"
   },
   "Ashutos1997/claude-design-auditor-skill@e7a1f3153d8e": {
     "commit_date": "2026-05-17"
   },
   "DenisSergeevitch/agents-best-practices": {
-    "stars": 2441,
-    "date": "2026-11-21"
+    "stars": 2483,
+    "date": "2026-12-29"
   },
   "DenisSergeevitch/agents-best-practices@da245f8cbfc4": {
     "commit_date": "2026-10-19"
   },
   "DenisSergeevitch/ex-ussr-kinship-research": {
-    "stars": 2717,
-    "date": "2026-11-21"
+    "stars": 3728,
+    "date": "2026-12-29"
   },
   "DenisSergeevitch/ex-ussr-kinship-research@d2ce9075de02": {
     "commit_date": "2026-11-20"
   },
   "DietrichGebert/ponytail": {
-    "stars": 196282,
-    "date": "2026-11-21"
+    "stars": 221143,
+    "date": "2026-12-29"
   },
   "DietrichGebert/ponytail@96608e078b2d": {
     "commit_date": "2026-10-29"
   },
   "Egonex-AI/Understand-Anything": {
-    "stars": 93546,
-    "date": "2026-11-21"
+    "stars": 98091,
+    "date": "2026-12-29"
   },
   "Egonex-AI/Understand-Anything@bb70fdb0489f": {
     "commit_date": "2026-11-18"
   },
   "JuliusBrussee/caveman": {
-    "stars": 121964,
-    "date": "2026-11-21"
+    "stars": 129224,
+    "date": "2026-12-29"
   },
   "JuliusBrussee/caveman@bad48a0e1df5": {
     "commit_date": "2026-10-17"
   },
   "Leonxlnx/taste-skill": {
-    "stars": 119703,
-    "date": "2026-11-21"
+    "stars": 134588,
+    "date": "2026-12-29"
   },
   "Leonxlnx/taste-skill@b9ca2fd8047f": {
     "commit_date": "2026-10-19"
   },
   "NVIDIA/SkillSpector": {
-    "stars": 27166,
-    "date": "2026-11-21"
+    "stars": 30995,
+    "date": "2026-12-29"
   },
   "NVIDIA/SkillSpector@48e0f942ea1f": {
     "commit_date": "2026-11-19"
   },
   "Socialpranker/deepdive": {
-    "stars": 258,
-    "date": "2026-11-21"
+    "stars": 251,
+    "date": "2026-12-29"
   },
   "Socialpranker/deepdive@e2337975f6b3": {
     "commit_date": "2026-11-17"
   },
   "Vladimir-Human/ru-marketplace-mcp": {
-    "stars": 202,
-    "date": "2026-11-21"
+    "stars": 268,
+    "date": "2026-12-29"
   },
   "Vladimir-Human/ru-marketplace-mcp@20fc7dc6f28a": {
     "commit_date": "2026-11-21"
   },
   "addyosmani/agent-skills": {
-    "stars": 119558,
-    "date": "2026-11-21"
+    "stars": 127181,
+    "date": "2026-12-29"
   },
   "addyosmani/agent-skills@8c99fa36d900": {
     "commit_date": "2026-11-18"
   },
   "anthropics/claude-cookbooks": {
-    "stars": 54950,
-    "date": "2026-11-21"
+    "stars": 56958,
+    "date": "2026-12-29"
   },
   "anthropics/claude-cookbooks@8ad5de647d4f": {
     "commit_date": "2026-11-20"
   },
   "anthropics/skills": {
-    "stars": 198427,
-    "date": "2026-11-21"
+    "stars": 213143,
+    "date": "2026-12-29"
+  },
+  "anthropics/skills@719bc4d77075": {
+    "commit_date": "2026-12-22"
   },
   "anthropics/skills@dbd4588f9e10": {
     "commit_date": "2026-10-09"
@@ -100,86 +103,139 @@
   "anthropics/skills@e4bb5d960d87": {
     "commit_date": "2026-11-16"
   },
+  "apple/creator-studio-doc-format": {
+    "stars": 315,
+    "date": "2026-12-29"
+  },
+  "apple/creator-studio-doc-format@995911cae658": {
+    "commit_date": "2026-11-16"
+  },
   "ayghri/i-have-adhd": {
-    "stars": 61887,
-    "date": "2026-11-21"
+    "stars": 68064,
+    "date": "2026-12-29"
   },
   "ayghri/i-have-adhd@1ecea1993b7f": {
     "commit_date": "2026-10-11"
   },
   "beaverbeard/agranovsky": {
     "stars": 5,
-    "date": "2026-11-21"
+    "date": "2026-12-29"
   },
   "beaverbeard/agranovsky@7c81cb21e1de": {
     "commit_date": "2026-10-02"
   },
+  "beaverbeard/agranovsky@f92d79f8305c": {
+    "commit_date": "2026-12-28"
+  },
+  "beaverbeard/bakhtin": {
+    "stars": 8,
+    "date": "2026-12-29"
+  },
+  "beaverbeard/bakhtin@f8cbb55c3c46": {
+    "commit_date": "2026-12-28"
+  },
   "beaverbeard/chukovsky": {
-    "stars": 14,
-    "date": "2026-11-21"
+    "stars": 21,
+    "date": "2026-12-29"
   },
   "beaverbeard/chukovsky@26d55599a117": {
     "commit_date": "2026-10-02"
   },
+  "beaverbeard/chukovsky@438a10b55e50": {
+    "commit_date": "2026-12-28"
+  },
   "beaverbeard/milchin": {
-    "stars": 6,
-    "date": "2026-11-21"
+    "stars": 7,
+    "date": "2026-12-29"
   },
   "beaverbeard/milchin@09e376847393": {
     "commit_date": "2026-10-02"
   },
+  "beaverbeard/milchin@89bb7b8f4aed": {
+    "commit_date": "2026-12-28"
+  },
   "beaverbeard/redkollegiya": {
-    "stars": 15,
-    "date": "2026-11-21"
+    "stars": 27,
+    "date": "2026-12-29"
+  },
+  "beaverbeard/redkollegiya@6ade79634bb6": {
+    "commit_date": "2026-12-28"
   },
   "beaverbeard/redkollegiya@850547a9631b": {
     "commit_date": "2026-10-02"
   },
   "beaverbeard/rozental": {
-    "stars": 9,
-    "date": "2026-11-21"
+    "stars": 10,
+    "date": "2026-12-29"
   },
   "beaverbeard/rozental@7662116d77fb": {
     "commit_date": "2026-10-02"
   },
+  "beaverbeard/rozental@9c6585f54c54": {
+    "commit_date": "2026-12-28"
+  },
   "beaverbeard/slopotron": {
-    "stars": 80,
-    "date": "2026-11-21"
+    "stars": 93,
+    "date": "2026-12-29"
   },
   "beaverbeard/slopotron@122d38545c7e": {
     "commit_date": "2026-10-02"
   },
+  "beaverbeard/slopotron@1c41a05d526d": {
+    "commit_date": "2026-12-28"
+  },
+  "beaverbeard/vinogradov": {
+    "stars": 5,
+    "date": "2026-12-29"
+  },
+  "beaverbeard/vinogradov@1fed88eae21a": {
+    "commit_date": "2026-12-28"
+  },
+  "blader/humanizer": {
+    "stars": 85379,
+    "date": "2026-12-29"
+  },
+  "blader/humanizer@897c4c2d4ba6": {
+    "commit_date": "2026-12-28"
+  },
   "cathrynlavery/diagram-design": {
-    "stars": 69747,
-    "date": "2026-11-21"
+    "stars": 84514,
+    "date": "2026-12-29"
   },
   "cathrynlavery/diagram-design@550fd66edff0": {
     "commit_date": "2026-10-16"
   },
   "cloudflare/security-audit-skill": {
-    "stars": 76638,
-    "date": "2026-11-21"
+    "stars": 90841,
+    "date": "2026-12-29"
   },
   "cloudflare/security-audit-skill@c1c8a8c14710": {
     "commit_date": "2026-09-14"
   },
   "coreyhaines31/marketingskills": {
-    "stars": 61862,
-    "date": "2026-11-21"
+    "stars": 69073,
+    "date": "2026-12-29"
   },
   "coreyhaines31/marketingskills@5b2b400eec1e": {
     "commit_date": "2026-11-20"
   },
   "edvardgrishin27/nativeprompt": {
-    "stars": 129,
-    "date": "2026-11-21"
+    "stars": 138,
+    "date": "2026-12-29"
   },
   "edvardgrishin27/nativeprompt@f2ab8f3b97df": {
     "commit_date": "2026-11-11"
   },
+  "elayadesign/ai-design-skills": {
+    "stars": 18023,
+    "date": "2026-12-29"
+  },
+  "elayadesign/ai-design-skills@456d9e0d3e2d": {
+    "commit_date": "2026-11-01"
+  },
   "emilkowalski/skills": {
-    "stars": 58638,
-    "date": "2026-11-21"
+    "stars": 68983,
+    "date": "2026-12-29"
   },
   "emilkowalski/skills@2d228630ba14": {
     "commit_date": "2026-10-11"
@@ -188,36 +244,43 @@
     "commit_date": "2026-11-15"
   },
   "guillaumemeyer/watermarks-remover": {
-    "stars": 28034,
-    "date": "2026-11-21"
+    "stars": 31392,
+    "date": "2026-12-29"
   },
   "guillaumemeyer/watermarks-remover@5a62be6338d2": {
     "commit_date": "2026-11-01"
   },
   "ibelick/ui-skills": {
-    "stars": 11280,
-    "date": "2026-11-21"
+    "stars": 12765,
+    "date": "2026-12-29"
   },
   "ibelick/ui-skills@7ef0076fce1d": {
     "commit_date": "2026-11-21"
   },
   "ilyautov/humanizer-ru": {
-    "stars": 602,
-    "date": "2026-11-21"
+    "stars": 731,
+    "date": "2026-12-29"
   },
   "ilyautov/humanizer-ru@3621b1ca6b9a": {
     "commit_date": "2026-10-19"
   },
   "jakubkrehel/make-interfaces-feel-better": {
-    "stars": 4213,
-    "date": "2026-11-21"
+    "stars": 4730,
+    "date": "2026-12-29"
   },
   "jakubkrehel/make-interfaces-feel-better@35545ea1512a": {
     "commit_date": "2026-08-29"
   },
+  "janestreet/agent_skills": {
+    "stars": 22092,
+    "date": "2026-12-29"
+  },
+  "janestreet/agent_skills@45a7e47ad18b": {
+    "commit_date": "2026-11-30"
+  },
   "mattpocock/skills": {
-    "stars": 329691,
-    "date": "2026-11-21"
+    "stars": 359373,
+    "date": "2026-12-29"
   },
   "mattpocock/skills@49dd158d1076": {
     "commit_date": "2026-10-09"
@@ -226,22 +289,22 @@
     "commit_date": "2026-11-19"
   },
   "mvanhorn/last30days-skill": {
-    "stars": 71908,
-    "date": "2026-11-21"
+    "stars": 88456,
+    "date": "2026-12-29"
   },
   "mvanhorn/last30days-skill@8ede659374b2": {
     "commit_date": "2026-11-21"
   },
   "nextlevelbuilder/ui-ux-pro-max-skill": {
-    "stars": 152474,
-    "date": "2026-11-21"
+    "stars": 174724,
+    "date": "2026-12-29"
   },
   "nextlevelbuilder/ui-ux-pro-max-skill@56ea9cf174ed": {
     "commit_date": "2026-10-15"
   },
   "obra/superpowers": {
-    "stars": 323623,
-    "date": "2026-11-21"
+    "stars": 345039,
+    "date": "2026-12-29"
   },
   "obra/superpowers@22f0b463e7a5": {
     "commit_date": "2026-11-03"
@@ -250,50 +313,53 @@
     "commit_date": "2026-10-10"
   },
   "obsidianmd/obsidian-skills": {
-    "stars": 53379,
-    "date": "2026-11-21"
+    "stars": 60153,
+    "date": "2026-12-29"
+  },
+  "obsidianmd/obsidian-skills@43d0e1faa2c6": {
+    "commit_date": "2026-12-14"
   },
   "obsidianmd/obsidian-skills@b110b2f8e9eb": {
     "commit_date": "2026-11-20"
   },
   "pbakaus/impeccable": {
-    "stars": 114476,
-    "date": "2026-11-21"
+    "stars": 132173,
+    "date": "2026-12-29"
   },
   "pbakaus/impeccable@0665bd812ae0": {
     "commit_date": "2026-10-19"
   },
   "phuryn/pm-skills": {
-    "stars": 28208,
-    "date": "2026-11-21"
+    "stars": 29079,
+    "date": "2026-12-29"
   },
   "phuryn/pm-skills@9af7bfd0bc47": {
     "commit_date": "2026-11-08"
   },
   "ponomr/palych": {
-    "stars": 14,
-    "date": "2026-11-21"
+    "stars": 26,
+    "date": "2026-12-29"
   },
   "ponomr/palych@57c2d6c848a3": {
     "commit_date": "2026-10-17"
   },
   "reactive-resume/reactive-resume": {
-    "stars": 45960,
-    "date": "2026-11-21"
+    "stars": 47023,
+    "date": "2026-12-29"
   },
   "reactive-resume/reactive-resume@897bcf8e740a": {
     "commit_date": "2026-11-20"
   },
   "smixs/visual-skills": {
-    "stars": 728,
-    "date": "2026-11-21"
+    "stars": 1060,
+    "date": "2026-12-29"
   },
   "smixs/visual-skills@61a60d317f0f": {
     "commit_date": "2026-11-06"
   },
   "talkstream/ru-text": {
-    "stars": 300,
-    "date": "2026-11-21"
+    "stars": 331,
+    "date": "2026-12-29"
   },
   "talkstream/ru-text@374a77943648": {
     "commit_date": "2026-10-18"
@@ -301,58 +367,65 @@
   "talkstream/ru-text@e398aec9e6f0": {
     "commit_date": "2026-10-25"
   },
+  "tonyprots/cinematic-deck-skill": {
+    "stars": 1,
+    "date": "2026-12-29"
+  },
+  "tonyprots/cinematic-deck-skill@c8bfbaceb909": {
+    "commit_date": "2026-12-28"
+  },
   "tonyprots/html-deck-skill": {
     "stars": 0,
-    "date": "2026-11-21"
+    "date": "2026-12-29"
   },
   "tonyprots/html-deck-skill@559fc8caaedf": {
     "commit_date": "2026-11-12"
   },
   "tonyprots/motion-film-skill": {
-    "stars": 7,
-    "date": "2026-11-21"
+    "stars": 10,
+    "date": "2026-12-29"
   },
   "tonyprots/motion-film-skill@3bbb8ac5652e": {
     "commit_date": "2026-10-17"
   },
   "tonyprots/transcriber-skill": {
     "stars": 4,
-    "date": "2026-11-21"
+    "date": "2026-12-29"
   },
   "tonyprots/transcriber-skill@2b7bbdab7313": {
     "commit_date": "2026-10-17"
   },
   "tt-a1i/archify": {
-    "stars": 98564,
-    "date": "2026-11-21"
+    "stars": 114983,
+    "date": "2026-12-29"
   },
   "tt-a1i/archify@8509a3d63e76": {
     "commit_date": "2026-11-21"
   },
   "tw93/Kami": {
-    "stars": 12599,
-    "date": "2026-11-21"
+    "stars": 12907,
+    "date": "2026-12-29"
   },
   "tw93/Kami@27177605ad00": {
     "commit_date": "2026-11-21"
   },
   "tw93/Waza": {
-    "stars": 7628,
-    "date": "2026-11-21"
+    "stars": 7777,
+    "date": "2026-12-29"
   },
   "tw93/Waza@b944ba7b815f": {
     "commit_date": "2026-11-18"
   },
   "virgiliojr94/book-to-skill": {
-    "stars": 38639,
-    "date": "2026-11-21"
+    "stars": 41193,
+    "date": "2026-12-29"
   },
   "virgiliojr94/book-to-skill@57f3db51ff33": {
     "commit_date": "2026-11-19"
   },
   "zamesin/Next-Move-Theory-Canon-and-Skills": {
-    "stars": 477,
-    "date": "2026-11-21"
+    "stars": 502,
+    "date": "2026-12-29"
   },
   "zamesin/Next-Move-Theory-Canon-and-Skills@f8e87d10255b": {
     "commit_date": "2026-09-13"

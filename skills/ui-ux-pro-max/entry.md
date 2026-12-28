@@ -1,7 +1,7 @@
 ---
 name: ui-ux-pro-max
 title: База стилей, палитр и шрифтов для интерфейсов
-summary: Поиск по базе из сотен стилей, палитр, шрифтовых пар и UX-правил для выбора направления дизайна.
+summary: Помогает выбрать стиль, палитру и шрифты для интерфейса. В базе больше ста правил UX.
 origin: curated
 author:
   name: Next Level Builder
@@ -15,7 +15,7 @@ agents: [claude-code, codex, cursor]
 roles: [designer, developer]
 tasks: [ui-design]
 scan:
-  date: "2026-10-19"
+  date: "2026-12-28"
   files: 73
   scripts: 18
   runs_commands: true
@@ -23,6 +23,7 @@ scan:
   outside_folder: true
   hidden_unicode: []
 install:
+  note: "При ручной установке CLAUDE_PLUGIN_ROOT не нужен. Откройте папку установленного скилла и выполните python3 scripts/search.py \"dashboard\" --design-system"
   plugin:
     marketplace: ui-ux-pro-max-skill
     plugin: ui-ux-pro-max
@@ -36,3 +37,19 @@ compare:
 Хорош, когда направление ещё не выбрано: быстро показывает варианты. Плох,
 когда ему доверяют решение — готовая дизайн-система по умолчанию тёмная,
 фиолетовая и со свечением, то есть ровно то, от чего потом чистишь.
+
+### Как запустить поиск без плагина
+
+В примерах автора путь начинается с `CLAUDE_PLUGIN_ROOT`. Если вы скопировали
+папку вручную, укажите путь к `scripts/search.py` внутри неё. Выберите
+команду для своего агента.
+
+```sh
+# Claude Code
+python3 "$HOME/.claude/skills/ui-ux-pro-max/scripts/search.py" "dashboard" --design-system
+
+# Codex
+python3 "$HOME/.codex/skills/ui-ux-pro-max/scripts/search.py" "dashboard" --design-system
+```
+
+Вместо `dashboard` подставьте описание своего интерфейса.

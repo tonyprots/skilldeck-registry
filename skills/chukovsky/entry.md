@@ -9,23 +9,19 @@ author:
 source:
   repo: beaverbeard/chukovsky
   path: .claude/skills/chukovsky
-  commit: "26d55599a117"
+  commit: "438a10b55e50"
 license: MIT
 agents: [claude-code]
 roles: [writer]
 tasks: [russian-text]
 scan:
-  date: "2026-10-19"
-  files: 1
+  date: "2026-12-28"
+  files: 4
   scripts: 0
   runs_commands: false
   network: []
   outside_folder: false
   hidden_unicode: []
-  spec_issues:
-    - "фронтматтер SKILL.md — невалидный YAML"
 ---
 
-Режимы «Правка» и «Разбор», отдельный под-режим против монотонного ритма. Один файл SKILL.md.
-
-Черновик редакции по SKILL.md. «Зачем он мне» — после отбора.
+В режиме «Правка» редактирует текст, в режиме «Разбор» показывает, что стоит изменить.

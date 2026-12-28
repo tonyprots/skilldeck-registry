@@ -322,15 +322,21 @@ const manualInstall = ({ name, source, agents = [] }) => {
   const { repo, path, commit, host = 'github' } = source;
   const git = host === 'sourcecraft' ? `https://git.sourcecraft.dev/${repo}.git` : `https://github.com/${repo}`;
   const root = !path || path === '.';
-  const copy = (dir) =>
-    root
-      ? `mkdir -p ${dir} && rsync -a --exclude .git /tmp/${name}/ ${dir}/${name}/`
-      : `mkdir -p ${dir} && cp -R /tmp/${name}/${path} ${dir}/${name}`;
+  const copy = (dir) => {
+    if (source.include) {
+      const base = `"$skill_tmp"/${name}${root ? '' : '/' + path}`;
+      const files = source.include.map((item) => `${base}/${item}`).join(' ');
+      return `mkdir -p ${dir}/${name} && rsync -rt ${files} ${dir}/${name}/`;
+    }
+    return root
+      ? `mkdir -p ${dir} && rsync -a --exclude .git "$skill_tmp"/${name}/ ${dir}/${name}/`
+      : `mkdir -p ${dir}/${name} && cp -R "$skill_tmp"/${name}/${path}/. ${dir}/${name}/`;
+  };
   return [
-    `git clone ${git} /tmp/${name}`,
-    `git -C /tmp/${name} checkout ${commit}`,
-    copy('~/.claude/skills'),
-    ...(agents.includes('codex') ? ['# Codex:', copy('~/.codex/skills')] : []),
+    `git clone ${git} "$skill_tmp"/${name} &&`,
+    `git -C "$skill_tmp"/${name} checkout ${commit} &&`,
+    copy('~/.claude/skills') + (agents.includes('codex') ? ' &&' : ''),
+    ...(agents.includes('codex') ? [copy('~/.codex/skills')] : []),
   ].join('\n');
 };
 
@@ -346,10 +352,12 @@ export function installCommands(e) {
   const github = all.every((x) => (x.source.host ?? 'github') === 'github');
   // npx skills и плагины знают только GitHub и ставят последнюю версию;
   // ровно проверенный коммит даёт ручная установка.
-  const out = github
+  // npx и плагин не соблюдают список проверенных файлов.
+  const restricted = all.some((x) => x.source.include);
+  const out = github && !restricted
     ? [{ id: 'skills', label: 'npx skills', code: all.map((x) => `npx skills add ${x.source.repo} --skill ${x.source.skill ?? x.name}`).join('\n') }]
     : [];
-  if (host === 'github' && !e.members && e.install?.plugin) {
+  if (host === 'github' && !restricted && !e.members && e.install?.plugin) {
     const { marketplace, plugin } = e.install.plugin;
     out.push({
       id: 'plugin',
@@ -358,7 +366,10 @@ export function installCommands(e) {
     });
   }
   // Набор ставится под агентов набора, а не под агентов каждого участника.
-  out.push({ id: 'manual', label: 'Вручную', code: all.map((x) => manualInstall({ ...x, agents: e.agents })).join('\n\n') });
+  out.push({ id: 'manual', label: 'Вручную', code: [
+    'skill_tmp=$(mktemp -d)',
+    ...all.map((x) => manualInstall({ ...x, agents: e.agents })),
+  ].join(' &&\n') });
   return out;
 }
 
@@ -410,11 +421,13 @@ export function buildIndex(entries, { site, tasks } = {}) {
           outside_folder: e.scan.outside_folder,
           hidden_unicode: e.scan.hidden_unicode,
           spec_issues: e.scan.spec_issues ?? [],
+          ...(e.scan.note && { note: e.scan.note }),
         },
       }),
       level: e.level,
       scanned_at: e.scan?.date ?? null,
       ...(e.latest && { verdict: e.latest.verdict, verified_at: e.latest.date, verified_commit: e.latest.skill_commit }),
+      ...(e.install?.note && { install_note: e.install.note }),
       install: installCommands(e).map(({ id, code }) => ({ id, code })),
     })),
   };

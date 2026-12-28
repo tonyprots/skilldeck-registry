@@ -9,23 +9,19 @@ author:
 source:
   repo: beaverbeard/rozental
   path: .claude/skills/rozental
-  commit: "7662116d77fb"
+  commit: "9c6585f54c54"
 license: MIT
 agents: [claude-code]
 roles: [writer, universal]
 tasks: [russian-text]
 scan:
-  date: "2026-10-19"
-  files: 1
+  date: "2026-12-28"
+  files: 4
   scripts: 0
   runs_commands: false
   network: []
   outside_folder: false
   hidden_unicode: []
-  spec_issues:
-    - "фронтматтер SKILL.md — невалидный YAML"
 ---
 
-Режим правки и режим флагов со ссылками на параграфы правил. Один файл SKILL.md.
-
-Черновик редакции по SKILL.md. «Зачем он мне» — после отбора.
+Может внести правки или перечислить замечания со ссылками на правила.
