@@ -52,8 +52,8 @@ export const LEVELS = { run: 'прогнан', installed: 'поставили с
 /** Подсказки к уровням: одна формулировка для сайта, llms.txt и карточки для агента. */
 export const LEVEL_HINTS = {
   run: 'Прогнали по протоколу: те же задачи со скиллом и без, слепой критик.',
-  installed: 'Ставили с нуля, агент подхватил скилл. На задачах скилл ещё не испытывали.',
-  catalog: 'Автоматически разобрали код на закреплённом коммите. На задачах скилл ещё не испытывали.',
+  installed: 'После установки в чистую папку агент увидел скилл. Результаты сравнения пока не опубликованы.',
+  catalog: 'Автоматически разобрали код закреплённой версии. Результаты сравнения пока не опубликованы.',
   none: 'Ни разбора, ни прогона: открытого источника пока нет.',
 };
 const levelOf = (e, runs) => (runs.length ? 'run' : e.installed ? 'installed' : e.scan ? 'catalog' : 'none');
@@ -332,8 +332,15 @@ const manualInstall = ({ name, source, agents = [] }) => {
       ? `mkdir -p ${dir} && rsync -a --exclude .git "$skill_tmp"/${name}/ ${dir}/${name}/`
       : `mkdir -p ${dir}/${name} && cp -R "$skill_tmp"/${name}/${path}/. ${dir}/${name}/`;
   };
+  // В репозитории Phaser лежит весь движок с историей. Для инструкции
+  // нужны только дерево Git и файлы её папки из закреплённой версии.
+  const sparse = repo === 'phaserjs/phaser' && !root;
+  const checkout = sparse ? [
+    `git clone --filter=blob:none --no-checkout ${git} "$skill_tmp"/${name} &&`,
+    `git -C "$skill_tmp"/${name} sparse-checkout set --no-cone /${path}/ &&`,
+  ] : [`git clone ${git} "$skill_tmp"/${name} &&`];
   return [
-    `git clone ${git} "$skill_tmp"/${name} &&`,
+    ...checkout,
     `git -C "$skill_tmp"/${name} checkout ${commit} &&`,
     copy('~/.claude/skills') + (agents.includes('codex') ? ' &&' : ''),
     ...(agents.includes('codex') ? [copy('~/.codex/skills')] : []),
@@ -431,6 +438,7 @@ export function buildIndex(entries, { site, tasks } = {}) {
       }),
       level: e.level,
       scanned_at: e.scan?.date ?? null,
+      ...(e.installed && { installed: { date: e.installed.date, agent: e.installed.agent } }),
       ...(e.latest && { verdict: e.latest.verdict, verified_at: e.latest.date, verified_commit: e.latest.skill_commit }),
       ...(e.install?.note && { install_note: e.install.note }),
       install: installCommands(e).map(({ id, code }) => ({ id, code, pinned: id === 'manual' })),

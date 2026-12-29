@@ -1,0 +1,36 @@
+version: 1
+prompt: Прочитай задание в {input}. Сохрани ответ в {output}. Только текст, до 250 слов. Используй лишь
+  локальные файлы. Ничего не отправляй, не открывай ссылки и не запускай программы. Если задан формат,
+  соблюдай его.
+inputs:
+- id: first
+  kind: typical
+  title: Растворение ключа
+  file: inputs/first.md
+  source: Вымышленный пример для проверки
+- id: second
+  kind: typical
+  title: Цвет и время
+  file: inputs/second.md
+  source: Вымышленный пример для проверки
+- id: control
+  kind: bad
+  title: Короткий ответ без пояснений
+  file: inputs/control.md
+  source: Вымышленный пример для проверки
+checks:
+- id: content
+  kind: critic
+  title: Точность и применимость
+  criterion: Какой ответ лучше решает задачу? Учитывай только относящиеся к заданию условия. Решение совместимо
+    с рендерером, не меняет чужие материалы и учитывает крайние значения.
+  inputs:
+  - first
+  - second
+- id: scope
+  kind: script
+  title: Только число минут в двух часах
+  run: node runner/checks/two-hours.mjs {output}
+  better: higher
+  inputs:
+  - control

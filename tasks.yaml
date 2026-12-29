@@ -29,11 +29,7 @@ ui-design:
         - accessibility-engineering
 planning:
   title: Планы и решения
-  intro: "brainstorming и idea-refine работают до требований: первый расспрашивает и пишет
-    дизайн-документ, второй расширяет варианты и сужает их до одностраничника. Требования к продукту
-    пишет create-prd, а spec-driven-development ведёт работу по фазам: спецификация, план, задачи,
-    код. Готовый план pre-mortem проверяет на риски, prioritization-frameworks подсказывает метод,
-    чтобы выбрать порядок, а to-tickets режет план на задачи в трекере."
+  intro: "Начните с brainstorming, если хотите обсудить замысел, или с idea-refine, если нужно выбрать одну из нескольких идей. Требования запишет create-prd. Составить спецификацию, разбить работу на задачи и написать код поможет spec-driven-development. Слабые места плана ищет pre-mortem. Выбрать, какую задачу взять первой, поможет prioritization-frameworks. Чтобы понять, от чего придётся отказаться ради одной из них, возьмите thinking-opportunity-cost. Разбить план на задачи для трекера можно с to-tickets."
   groups:
     - title: Понять замысел
       skills:
@@ -46,6 +42,7 @@ planning:
     - title: Проверить и упорядочить
       skills:
         - pre-mortem
+        - thinking-opportunity-cost
         - prioritization-frameworks
     - title: Разбить на задачи
       skills:
@@ -86,10 +83,7 @@ coding:
         - webapp-testing
 diagrams:
   title: Схемы и диаграммы
-  intro: "Если схему будут править руками в редакторе, берите drawio-skill: он отдаёт файл .drawio
-    и собирает схему из Terraform, SQL или OpenAPI. Для схемы в документ или на сайт подходят
-    archify и diagram-design: первый проверяет HTML валидатором и в браузере, второй даёт 45 видов
-    схем и импорт из draw.io, Mermaid и Excalidraw."
+  intro: "Для схемы в Markdown возьмите mermaid-visualizer. Если хочется двигать карточки по доске, подойдёт json-canvas. В редакторе draw.io можно править схемы, которые drawio-skill строит по Terraform, SQL или OpenAPI. Схему для сайта подготовит и проверит в браузере archify. Для импорта из draw.io, Mermaid или Excalidraw пригодится diagram-design."
 agents:
   title: Устройство агентов
   intro: "skill-creator и book-to-skill оба собирают скилл: первый — из рабочего процесса, с прогонами
@@ -117,7 +111,7 @@ presentations:
   intro: "Для доклада в браузере подойдёт html-deck. Чтобы показать, как устроен объект, или приблизить отдельную деталь, используйте трёхмерные сцены в cinematic-deck. Если презентацию будут редактировать, выбирайте скилл по формату файла. С PowerPoint работает pptx, с форматом обмена Keynote (.keyx) — creator-studio-doc-format."
 learning:
   title: Учёба и заметки
-  intro: "Чтобы разобраться в теме, попросите socratic-tutor провести занятие. Он задаёт вопросы и возвращается к тому, что вызвало трудности. Сохранить примеры и связать их с другими конспектами поможет obsidian-markdown."
+  intro: "Разобраться в теме поможет socratic-tutor. Для конспекта со ссылками на другие заметки возьмите obsidian-markdown. Если хочется видеть все книги из заметок в одной таблице, подойдёт obsidian-bases. Чтобы разложить идеи на доске и показать связи между ними, выберите json-canvas."
 product:
   title: Продуктовые решения
   intro: С сырой идеей идут в idea-refine за вариантами и одностраничником. Рынок считает
@@ -174,11 +168,7 @@ marketing:
         - launch
 research:
   title: Исследования
-  intro: "Отчёт по вопросу дают три скилла: deepdive ведёт многофазное исследование для выбора решения
-    и подкрепляет каждый факт цитатой, research отдаёт вопрос фоновому агенту и пишет заметку по
-    первоисточникам, learn собирает из источников статью или конспект. last30days собирает свежие
-    обсуждения в соцсетях, defuddle достаёт текст одной страницы и годится как источник для любого
-    из трёх. О клиентах и рынке — customer-research, survey-design и market-sizing."
+  intro: "Выбрать одно из нескольких решений поможет deepdive. Короткую справку по первоисточникам подготовит research, конспект по теме — learn. Обсуждения в соцсетях найдёт last30days, текст отдельной страницы извлечёт defuddle. Чтобы задать вопросы одному человеку, возьмите to-questionnaire. Опрос для группы составит survey-design, отзывы разберёт customer-research, размер рынка оценит market-sizing."
   groups:
     - title: Отчёт по вопросу
       skills:
@@ -192,6 +182,7 @@ research:
     - title: Клиенты и рынок
       skills:
         - customer-research
+        - to-questionnaire
         - survey-design
         - market-sizing
 data:
@@ -209,10 +200,11 @@ security:
     REJECT."
 writing:
   title: Тексты и рассылки
-  intro: "Текст главной страницы, лендинга или страницы цен напишет copywriting. Для письма к отклику подойдёт cover-letter-writer, для статусов и рассылок по образцам — internal-comms. Из расшифровки встречи summarize-meeting сделает заметку. Английскую прозу редактирует humanizer. Маркетинговый текст за семь проходов проверяет copy-editing. За русскую типографику отвечает ru-text. Невидимые символы убирает clean-user-facing-text. Он ставит прямые кавычки и убирает длинные тире, поэтому русский текст после него прогоняют через ru-text."
+  intro: "Текст для сайта напишет copywriting, письмо к отклику — cover-letter-writer, рассылку по образцу — internal-comms. Из расшифровки встречи summarize-meeting сделает заметку. Начать письмо с главного для читателя поможет plain-writing. Для правки английской прозы подойдёт humanizer, для рекламного текста — copy-editing. Невидимые символы уберёт clean-user-facing-text. При правке он может заменить «ёлочки» прямыми кавычками, поэтому в конце стоит сверить типографику с ru-text."
   groups:
     - title: Правка готового текста
       skills:
+        - plain-writing
         - clean-user-facing-text
         - humanizer
         - copy-editing
@@ -256,10 +248,41 @@ career:
         - interview-prep
         - offer-negotiation
 documents:
-  title: Документы PDF и Word
-  intro: "docx и pdf работают с файлами: первый создаёт и правит Word, в том числе с рецензированием
-    и комментариями, второй склеивает, режет, заполняет и распознаёт PDF. kami по шаблонам верстает
-    в PDF резюме, письма, одностраничники и отчёты; шаблоны на английском, китайском и корейском.
-    Сочетать можно так: документ свёрстан в kami, а pdf склеивает его с приложениями."
+  title: Документы PDF, Word и HTML
+  intro: "Отчёт, который открывается в браузере, сверстает html-report-design. Для документа с правками и комментариями в Word подойдёт docx. Сверстать резюме или письмо в PDF по шаблону можно с kami. Распознать скан, заполнить форму или объединить несколько файлов поможет pdf."
 shopping: Покупки и цены
 genealogy: Генеалогия и архивы
+
+gamedev:
+  title: Разработка игр
+  intro: "Если игрок теряется на уровне, начните с level-design. Если он не замечает попадания, посмотрите game-feel. Для задач с кодом выберите свой движок или библиотеку. В конце проверьте, как игра звучит и как ведёт себя на разных экранах."
+  groups:
+    - title: Уровни и отклик игры
+      skills:
+        - level-design
+        - game-feel
+    - title: Unity
+      skills:
+        - unity-tilemap-2d
+        - unity-navmesh
+    - title: Three.js
+      skills:
+        - threejs-animation
+        - threejs-interaction
+        - threejs-shaders
+    - title: Godot
+      skills:
+        - godot-gdscript-patterns
+    - title: Unreal Engine
+      skills:
+        - unreal-blueprints
+    - title: Phaser
+      skills:
+        - physics-arcade
+        - input-keyboard-mouse-touch
+    - title: Звук
+      skills:
+        - audio-design
+    - title: Проверка в браузере
+      skills:
+        - test-playable-web-games

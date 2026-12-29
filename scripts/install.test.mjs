@@ -42,3 +42,13 @@ test('команды для терминала синтаксически вер
   }
   assert.match(skills.find((entry) => entry.name === 'ui-ux-pro-max').install_note, /scripts\/search\.py/);
 });
+
+test('из Phaser выбирается только папка скилла на проверенном коммите', () => {
+  for (const name of ['physics-arcade', 'input-keyboard-mouse-touch']) {
+    const entry = entries.find((e) => e.name === name);
+    const { code } = installCommands(entry).find((c) => c.id === 'manual');
+    assert.match(code, /git clone --filter=blob:none --no-checkout/);
+    const select = code.indexOf(`sparse-checkout set --no-cone /${entry.source.path}/`);
+    assert.ok(select > 0 && select < code.indexOf(`checkout ${entry.source.commit}`));
+  }
+});

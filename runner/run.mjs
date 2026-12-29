@@ -15,6 +15,7 @@
  *   --model <м>         модель плеч, по умолчанию sonnet
  *   --critic-model <м>  модель критика, по умолчанию opus
  *   --parallel <n>      сколько claude -p сразу, по умолчанию 3
+ *   --text-only         только чтение, запись и вызов скилла, без оболочки
  *   --demo              прогон для проверки обвязки: demo: true, папка в drafts/
  *   --out <папка>       куда писать прогон вместо skills/<имя>/runs/<дата>
  *   --resume <слаг>     дописать начатый прогон: готовые плечи не перезапускаются
@@ -61,6 +62,7 @@ function parseArgs(argv) {
     else if (a === '--budget') o.budget = Number(take(i++));
     else if (a === '--out') o.out = path.resolve(take(i++));
     else if (a === '--resume') o.resume = take(i++);
+    else if (a === '--text-only') o.armTools = 'Read,Write,Skill';
     else if (a === '--demo') o.demo = true;
     else if (a === '--keep-sandbox') o.keepSandbox = true;
     else if (a === '--dry-run') o.dryRun = true;
@@ -173,7 +175,7 @@ const changed = (before, after) => [...after].filter(([k, t]) => before.get(k) !
 const shape = (p) => p.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f-]{14,}/gi, '*').replace(/\d{3,}/g, '*').replace(/-private-[^/]+/g, '*');
 
 // ---------------------------------------------------------------- разбор stream-json
-function parseStream(file) {
+export function parseStream(file) {
   const s = { init: null, tools: [], toolErrors: 0, denied: 0, result: null };
   if (!fs.existsSync(file)) return s;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
@@ -181,10 +183,12 @@ function parseStream(file) {
     let m;
     try { m = JSON.parse(line); } catch { continue; }
     if (m.type === 'system' && m.subtype === 'init') s.init = m;
-    if (m.type === 'assistant') for (const c of m.message?.content ?? []) if (c.type === 'tool_use') s.tools.push({ name: c.name, input: c.input });
+    if (m.type === 'assistant') for (const c of m.message?.content ?? []) if (c.type === 'tool_use') s.tools.push({ id: c.id, name: c.name, input: c.input });
     if (m.type === 'user') {
       for (const c of m.message?.content ?? []) {
         if (c?.type !== 'tool_result') continue;
+        const tool = c.tool_use_id && s.tools.find((t) => t.id === c.tool_use_id);
+        if (tool) tool.success = !c.is_error;
         const t = typeof c.content === 'string' ? c.content : JSON.stringify(c.content);
         if (c.is_error) s.toolErrors++;
         if (/Operation not permitted|EPERM/.test(t)) s.denied++;
@@ -259,12 +263,25 @@ function prepare(name, o) {
 }
 
 // ---------------------------------------------------------------- шаг 1: установка
+// На macOS mktemp без шаблона может выбрать системную папку вне песочницы.
+// Сохраняем случайное имя и проверяем фактический HEAD из того же клона.
+export function sandboxInstall(code) {
+  return code.replace(/^skill_tmp=\$\(mktemp -d\)/, 'skill_tmp=$(mktemp -d "$TMPDIR/skilldeck.XXXXXXXX")');
+}
+
+export function matchesPin(head, pin) {
+  return !!head && /^[0-9a-f]{40}$/.test(head) && head.startsWith(pin);
+}
+
+export function cloneName(code, name) {
+  // У собственного установщика имя папки клона может отличаться от имени скилла.
+  return code.match(/^git clone \S+ "\$skill_tmp"\/([a-zA-Z0-9_-]+) &&$/m)?.[1] ?? name;
+}
+
 async function installSkill(ctx, o) {
   const box = makeBox(path.join(ctx.sandbox, 'template-skill'));
   makeBox(path.join(ctx.sandbox, 'template-base'));
-  // Команда из карточки клонирует в /tmp/<имя>: переносим клон в песочницу,
-  // чтобы не трогать чужой /tmp и не спотыкаться о старую папку.
-  const code = ctx.install.replaceAll('/tmp/', `${path.join(box, 'tmp')}/`);
+  const code = sandboxInstall(ctx.install);
   fs.writeFileSync(path.join(ctx.rawDir, 'install.sh'), `${code}\n`);
   const res = await sandboxed('/bin/bash', ['-euo', 'pipefail', '-c', code], {
     box, env: armEnv(box, {}), cwd: path.join(box, 'proj'), stdoutFile: path.join(ctx.rawDir, 'install.log'),
@@ -273,11 +290,13 @@ async function installSkill(ctx, o) {
   fs.appendFileSync(path.join(ctx.rawDir, 'install.log'), res.stderr);
   const found = ['home/.claude/skills', 'proj/.claude/skills']
     .map((d) => path.join(box, d, ctx.name, 'SKILL.md')).find((p) => fs.existsSync(p));
-  const clone = path.join(box, 'tmp', ctx.name);
+  const tmp = path.join(box, 'tmp');
+  const dirs = fs.readdirSync(tmp).filter((d) => /^skilldeck\.[a-zA-Z0-9]+$/.test(d));
+  const clone = path.join(tmp, dirs.length === 1 ? dirs[0] : '', cloneName(code, ctx.name));
   const head = fs.existsSync(path.join(clone, '.git'))
     ? spawnSync('git', ['-C', clone, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim() : null;
   const pin = ctx.entry.source.commit;
-  const commitOk = head === null || head.startsWith(pin);
+  const commitOk = matchesPin(head, pin);
   ctx.installResult = { ok: res.code === 0 && !!found && commitOk, code: res.code, skillMd: found ? path.relative(box, found) : null, head, commitOk };
   if (!ctx.installResult.ok) {
     throw new Error(`установка не сработала как написано (код ${res.code}, SKILL.md ${found ? 'есть' : 'нет'}, коммит ${head ?? '—'} против ${pin}). Лог: ${rel(path.join(ctx.rawDir, 'install.log'))}`);
@@ -286,15 +305,54 @@ async function installSkill(ctx, o) {
 }
 
 // ---------------------------------------------------------------- шаг 3: плечи
+// При --resume и повторном --out сверяем условия до запуска первого плеча.
+export function checkArmConfig(ctx, o, state) {
+  const file = path.join(ctx.rawDir, 'arm-config.json');
+  const config = JSON.stringify({
+    head: ctx.installResult.head, install: sha256(ctx.install), agent: state.agentVersion,
+    model: o.model, tools: o.armTools ?? ARM_TOOLS, budget: o.budget,
+    inputs: ctx.evals.inputs.map((i) => ({
+      id: i.id, file: i.file, prompt: sha256(i.prompt ?? ctx.evals.prompt),
+      sha256: sha256(fs.readFileSync(path.join(ctx.evals.dir, i.file))),
+    })),
+  });
+  if (fs.existsSync(file)) {
+    if (fs.readFileSync(file, 'utf8') === config) return;
+  } else if (!fs.readdirSync(ctx.rawDir).some((n) => /\.(meta\.json|out\.md|jsonl)$/.test(n))) {
+    fs.writeFileSync(file, config, { flag: 'wx' });
+    return;
+  }
+  throw new Error(`Условия прогона изменились или не сохранены. Выберите новую папку. Сырые ответы в ${rel(ctx.rawDir)}`);
+}
+
+const invokedSkill = (stream, name) =>
+  stream.tools.some((t) => t.name === 'Skill' && t.input?.skill === name && t.success);
+
+export function checkArms(ctx, arms) {
+  for (const input of ctx.evals.inputs) {
+    const skill = arms.find((a) => a.arm === 'skill' && a.input === input.id);
+    if (input.kind === 'typical' && !invokedSkill(skill.stream, ctx.name)) {
+      throw new Error(`${input.id}: нет подтверждённого вызова ${ctx.name}. Сырые ответы в ${rel(ctx.rawDir)}`);
+    }
+    if (input.kind === 'bad' && !ctx.evals.checks.some((c) => !c.inputs || c.inputs.includes(input.id))) {
+      throw new Error(`${input.id}: для плохого входа нет проверки`);
+    }
+  }
+}
+
 function armJob(ctx, input, arm, o, state) {
   return async () => {
     const key = `${arm}-${input.id}`;
     const rawLog = path.join(ctx.rawDir, `${key}.jsonl`);
     const savedOut = path.join(ctx.rawDir, `${key}.out.md`);
     const meta = path.join(ctx.rawDir, `${key}.meta.json`);
-    if (fs.existsSync(meta) && fs.existsSync(savedOut) && ok(parseStream(rawLog))) {
-      log(`  ${ctx.name} ${key}: уже есть, пропускаю`);
-      return { arm, input: input.id, ...JSON.parse(fs.readFileSync(meta, 'utf8')), stream: parseStream(rawLog) };
+    if (fs.existsSync(meta) && fs.existsSync(savedOut)) {
+      const saved = JSON.parse(fs.readFileSync(meta, 'utf8'));
+      const stream = parseStream(rawLog);
+      if (saved.exit === 0 && ok(stream)) {
+        log(`  ${ctx.name} ${key}: уже есть, пропускаю`);
+        return { arm, input: input.id, ...saved, stream };
+      }
     }
     const box = path.join(ctx.sandbox, key);
     const tpl = path.join(ctx.sandbox, `template-${arm === 'skill' ? 'skill' : 'base'}`);
@@ -308,7 +366,7 @@ function armJob(ctx, input, arm, o, state) {
     const t0 = Date.now();
     const res = await sandboxed(state.claude, [
       '-p', '--model', o.model, '--output-format', 'stream-json', '--verbose',
-      '--tools', ARM_TOOLS, '--allowedTools', ARM_TOOLS,
+      '--tools', o.armTools ?? ARM_TOOLS, '--allowedTools', o.armTools ?? ARM_TOOLS,
       '--strict-mcp-config', '--setting-sources', 'user', '--no-session-persistence',
       '--max-budget-usd', String(o.budget),
     ], {
@@ -451,13 +509,16 @@ function criticResult(ctx, input, critics) {
 }
 
 // ---------------------------------------------------------------- проверки скриптом
-function runChecks(ctx, input, outFile) {
+export function runChecks(ctx, input, outFile, run = spawnSync) {
   const out = {};
   for (const c of ctx.evals.checks.filter((c) => c.kind === 'script' && (!c.inputs || c.inputs.includes(input.id)))) {
     const cmd = c.run.replaceAll('{input}', shq(path.join(ctx.evals.dir, input.file))).replaceAll('{output}', shq(outFile));
-    const r = spawnSync('/bin/sh', ['-c', cmd], { cwd: ROOT, encoding: 'utf8' });
+    const r = run('/bin/sh', ['-c', cmd], { cwd: ROOT, encoding: 'utf8' });
     const v = r.status === 0 ? parseJsonObject(r.stdout.trim().split('\n').pop()) : null;
-    out[c.id] = v ? { pass: !!v.pass, value: v.value, detail: v.detail } : { error: (r.stderr || r.stdout || `код ${r.status}`).trim().slice(-300) };
+    if (typeof v?.pass !== 'boolean' || !Number.isFinite(v.value)) {
+      throw new Error(`${input.id}/${c.id}: сбой проверки ${rel(outFile)} (код ${r.status}). Сырые ответы в ${rel(ctx.rawDir)}`);
+    }
+    out[c.id] = { pass: v.pass, value: v.value, detail: v.detail };
   }
   return out;
 }
@@ -513,7 +574,7 @@ export function writeRun(ctx, o, state, arms, critics, t0) {
       fs.writeFileSync(f, fs.readFileSync(path.join(ctx.rawDir, `${arm}-${input.id}.out.md`), 'utf8'));
       outs[arm] = f;
     }
-    const invoked = sk.stream.tools.some((t) => t.name === 'Skill' && String(t.input?.skill ?? '').includes(ctx.name));
+    const invoked = invokedSkill(sk.stream, ctx.name);
     const loaded = (sk.stream.init?.skills ?? []).includes(ctx.name);
     rows.push({
       input: input.id, kind: input.kind, ...judgments[i],
@@ -582,7 +643,7 @@ export function writeRun(ctx, o, state, arms, critics, t0) {
   fs.writeFileSync(path.join(ctx.runDir, 'run.yaml'), YAML.stringify(run, { lineWidth: 0 }));
   fs.writeFileSync(path.join(ctx.runDir, 'evidence.json'), JSON.stringify({
     install: ctx.installResult,
-    flags: { model: o.model, critic_model: o.criticModel, arm_tools: ARM_TOOLS, setting_sources: 'user', sandbox: 'sandbox-exec' },
+    flags: { model: o.model, critic_model: o.criticModel, arm_tools: o.armTools ?? ARM_TOOLS, setting_sources: 'user', sandbox: 'sandbox-exec' },
     rows: rows.map(({ say, ...r }) => r),
     critic: critics.filter(Boolean).map(({ tokens: _t, cacheRead: _c, ...c }) => c),
     arms: all.map((a) => ({ arm: a.arm, input: a.input, seconds: a.seconds, exit: a.exit, output_file: a.outputFile, tool_calls: a.stream.tools.length, tool_errors: a.stream.toolErrors, sandbox_denied: a.stream.denied, skills_loaded: a.stream.init?.skills?.includes(ctx.name) ?? false })),
@@ -641,11 +702,13 @@ async function main() {
     try {
       log(`\n${ctx.name}: установка`);
       await installSkill(ctx, o);
+      checkArmConfig(ctx, o, state);
       log(`${ctx.name}: плечи`);
       const arms = await pool(ctx.evals.inputs.flatMap((i) => ['skill', 'base'].map((a) => armJob(ctx, i, a, o, state))), o.parallel, state);
       if (state.stopped) throw new Error(`${state.stopped}. Дописать позже: --resume ${ctx.slug}`);
-      const bad = arms.filter((a) => !ok(a.stream));
+      const bad = arms.filter((a) => a.exit !== 0 || !ok(a.stream));
       if (bad.length) throw new Error(`плечи с ошибкой: ${bad.map((a) => `${a.arm}-${a.input}`).join(', ')} — см. ${rel(ctx.rawDir)}`);
+      checkArms(ctx, arms);
       log(`${ctx.name}: критик`);
       const outputs = Object.fromEntries(ctx.evals.inputs.map((i) => [i.id, {
         skill: fs.readFileSync(path.join(ctx.rawDir, `skill-${i.id}.out.md`), 'utf8'),
