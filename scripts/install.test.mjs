@@ -20,6 +20,23 @@ test('индекс указывает на обе карточки и единс
   }
 });
 
+test('вариант для Cursor сохраняет версию и пишет только в его папку', () => {
+  const { skills } = buildIndex(entries);
+  for (const skill of skills) {
+    const manual = skill.install.find((x) => x.id === 'manual');
+    const cursor = manual?.by_agent?.cursor;
+    assert.equal(Boolean(cursor), skill.agents.includes('cursor'), skill.name);
+    if (!cursor) continue;
+    assert.equal(manual.pinned, true);
+    assert.equal(spawnSync('bash', ['-n'], { input: cursor }).status, 0, skill.name);
+    assert.ok(cursor.includes(`checkout ${skill.source.commit} &&`));
+    assert.ok(cursor.includes(`~/.cursor/skills/${skill.name}/`));
+    assert.doesNotMatch(cursor, /~\/\.(claude|codex)\//);
+    assert.doesNotMatch(manual.code, /~\/\.cursor\//);
+    assert.equal(cursor.split('mkdir -p')[0], manual.code.split('mkdir -p')[0]);
+  }
+});
+
 test('ограниченный набор устанавливается только из отобранных файлов', () => {
   const set = entries.find((entry) => entry.name === 'redkollegiya');
   const commands = installCommands(set);

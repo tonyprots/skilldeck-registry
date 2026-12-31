@@ -52,8 +52,8 @@ export const LEVELS = { run: 'прогнан', installed: 'поставили с
 /** Подсказки к уровням: одна формулировка для сайта, llms.txt и карточки для агента. */
 export const LEVEL_HINTS = {
   run: 'Прогнали по протоколу: те же задачи со скиллом и без, слепой критик.',
-  installed: 'После установки в чистую папку агент увидел скилл. Результаты сравнения пока не опубликованы.',
-  catalog: 'Автоматически разобрали код закреплённой версии. Результаты сравнения пока не опубликованы.',
+  installed: 'После установки в чистую папку агент увидел скилл. Результаты испытаний со скиллом и без него пока не опубликованы.',
+  catalog: 'Автоматически разобрали код закреплённой версии. Результаты испытаний со скиллом и без него пока не опубликованы.',
   none: 'Ни разбора, ни прогона: открытого источника пока нет.',
 };
 const levelOf = (e, runs) => (runs.length ? 'run' : e.installed ? 'installed' : e.scan ? 'catalog' : 'none');
@@ -318,7 +318,7 @@ function mergeScans(parts) {
  * Ручная установка ставит ровно закреплённый коммит. Скилл в корне репозитория
  * копируется без .git; для Codex — та же копия в ~/.codex/skills.
  */
-const manualInstall = ({ name, source, agents = [] }) => {
+const manualInstall = ({ name, source }, destinations) => {
   const { repo, path, commit, host = 'github' } = source;
   const git = host === 'sourcecraft' ? `https://git.sourcecraft.dev/${repo}.git` : `https://github.com/${repo}`;
   const root = !path || path === '.';
@@ -342,8 +342,7 @@ const manualInstall = ({ name, source, agents = [] }) => {
   return [
     ...checkout,
     `git -C "$skill_tmp"/${name} checkout ${commit} &&`,
-    copy('~/.claude/skills') + (agents.includes('codex') ? ' &&' : ''),
-    ...(agents.includes('codex') ? [copy('~/.codex/skills')] : []),
+    destinations.map(copy).join(' &&\n'),
   ].join('\n');
 };
 
@@ -373,10 +372,16 @@ export function installCommands(e) {
     });
   }
   // Набор ставится под агентов набора, а не под агентов каждого участника.
-  out.push({ id: 'manual', label: 'Вручную', code: [
+  const command = (destinations) => [
     'skill_tmp=$(mktemp -d)',
-    ...all.map((x) => manualInstall({ ...x, agents: e.agents })),
-  ].join(' &&\n') });
+    ...all.map((x) => manualInstall(x, destinations)),
+  ].join(' &&\n');
+  // Сохраняем прежнюю команду. Установка только для Cursor не затрагивает других агентов.
+  out.push({
+    id: 'manual', label: 'Вручную',
+    code: command(e.agents.includes('codex') ? ['~/.claude/skills', '~/.codex/skills'] : ['~/.claude/skills']),
+    ...(e.agents.includes('cursor') && { by_agent: { cursor: command(['~/.cursor/skills']) } }),
+  });
   return out;
 }
 
@@ -441,7 +446,9 @@ export function buildIndex(entries, { site, tasks } = {}) {
       ...(e.installed && { installed: { date: e.installed.date, agent: e.installed.agent } }),
       ...(e.latest && { verdict: e.latest.verdict, verified_at: e.latest.date, verified_commit: e.latest.skill_commit }),
       ...(e.install?.note && { install_note: e.install.note }),
-      install: installCommands(e).map(({ id, code }) => ({ id, code, pinned: id === 'manual' })),
+      install: installCommands(e).map(({ id, code, by_agent }) => ({
+        id, code, pinned: id === 'manual', ...(by_agent && { by_agent }),
+      })),
     })),
   };
 }

@@ -7,7 +7,7 @@ author:
   name: EgonexAI
   url: https://github.com/Egonex-AI
 source:
-  repo: Egonex-AI/Understand-Anything
+  repo: KnowifyLab/Understand-Anything
   path: understand-anything-plugin/skills/understand
   commit: "bb70fdb0489f"
 license: MIT

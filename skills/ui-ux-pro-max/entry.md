@@ -50,6 +50,9 @@ python3 "$HOME/.claude/skills/ui-ux-pro-max/scripts/search.py" "dashboard" --des
 
 # Codex
 python3 "$HOME/.codex/skills/ui-ux-pro-max/scripts/search.py" "dashboard" --design-system
+
+# Cursor
+python3 "$HOME/.cursor/skills/ui-ux-pro-max/scripts/search.py" "dashboard" --design-system
 ```
 
 Вместо `dashboard` подставьте описание своего интерфейса.
